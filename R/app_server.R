@@ -591,6 +591,12 @@
         type_badge,
         paste0("Q", i, if (!is.null(q$id)) paste0(" (id ", q$id, ")") else "")
       ),
+      if (length(q$meta) > 0L)
+        shiny::tags$div(
+          style = "font-size: 0.8em; color: #6c757d; margin-bottom: 4px;",
+          title = "Internal metadata for programs; never shown to students",
+          paste0("Meta: ", format_meta(q$meta))
+        ),
       shiny::div(class = "raise-md", md_html(q$question %||% ""))
     )
 

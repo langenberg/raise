@@ -490,7 +490,10 @@ make_chat <- function(session_env, system_prompt, provider = raise_default_provi
     }),
     description = paste(
       "Validate and save a completed question set as JSON in question_sets/.",
-      "Always ask the user for confirmation before calling this tool."
+      "Always ask the user for confirmation before calling this tool.",
+      "A question may carry an optional 'meta' object (internal key-value information",
+      "for programs that process the sets, never shown to students); include it only",
+      "when the user asks for it."
     ),
     arguments = list(
       question_data = ellmer::type_object(
@@ -550,7 +553,8 @@ make_chat <- function(session_env, system_prompt, provider = raise_default_provi
     }),
     description = paste(
       "Load the full contents of a question set by ID, including every question,",
-      "its integer ID, choices or correct answer, and explanation.",
+      "its integer ID, choices or correct answer, explanation, and internal",
+      "metadata ('Meta:' line, only where a question has 'meta').",
       "Always call this before remove_questions or update_questions to discover question IDs."
     ),
     arguments = list(
@@ -594,7 +598,9 @@ make_chat <- function(session_env, system_prompt, provider = raise_default_provi
       "IMPORTANT: each replacement object must supply ALL fields for its type --",
       "id, type, question, exhibit, explanation, and the type-specific fields",
       "(choices for multiple_choice; correct_answer for numeric).",
-      "This is a full replacement, not a partial patch.",
+      "This is a full replacement, not a partial patch, except for the optional",
+      "'meta' object (internal metadata): leave it out to keep the stored value;",
+      "set it or send {} to remove it only when the user asks.",
       "Call load_question_set first to discover question IDs and current content."
     ),
     arguments = list(
@@ -604,7 +610,8 @@ make_chat <- function(session_env, system_prompt, provider = raise_default_provi
         items       = ellmer::type_object(
           .description = paste(
             "Complete question object including 'id' (integer from load_question_set),",
-            "type, question, exhibit, explanation, and type-specific fields."
+            "type, question, exhibit, explanation, and type-specific fields.",
+            "Optional 'meta' (internal metadata): omit to keep the stored value."
           ),
           .required            = TRUE,
           .additional_properties = TRUE
@@ -624,7 +631,8 @@ make_chat <- function(session_env, system_prompt, provider = raise_default_provi
       "Append new questions to an existing question set.",
       "Do NOT include an 'id' field -- IDs are assigned automatically.",
       "Each question must follow the question schema (type, question, exhibit,",
-      "explanation, and type-specific fields)."
+      "explanation, and type-specific fields). The optional 'meta' object",
+      "(internal metadata for programs) is included only when the user asks for it."
     ),
     arguments = list(
       qset_id   = ellmer::type_string("Question set ID (filename without .json).",

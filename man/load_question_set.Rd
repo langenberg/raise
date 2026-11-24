@@ -12,5 +12,7 @@ load_question_set(qset_id, session_path)
 \item{session_path}{Path to the session folder.}
 }
 \description{
-Return the full contents of a question set as a formatted string.
+Each question with internal metadata gets a line such as
+\code{Meta: exercise = 6.2} (see the section "Internal metadata" in
+\code{\link[=save_question_set]{save_question_set()}}).
 }

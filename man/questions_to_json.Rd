@@ -47,6 +47,8 @@ The same Markdown as \code{\link[=questions_to_markdown]{questions_to_markdown()
 tools that place single questions somewhere else (e.g. each question next to
 the exercise it belongs to in a notebook). Each entry has \code{number} (position
 across all sets, as in the other exports), \code{qset_id}, \code{id}, \code{type},
-\code{question} (text, exhibit, choices, rounding note; no heading) and, with
-\code{answers = TRUE}, \code{answer} (correct answer and explanation).
+\code{question} (text, exhibit, choices, rounding note; no heading), with
+\code{answers = TRUE} \code{answer} (correct answer and explanation), and \code{meta} for
+questions that have internal metadata (unchanged; see the section "Internal
+metadata" in \code{\link[=save_question_set]{save_question_set()}}). The Markdown never contains \code{meta}.
 }

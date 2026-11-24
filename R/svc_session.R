@@ -171,6 +171,11 @@ list_exports <- function(session_path) {
 }
 
 #' Return the full contents of a question set as a formatted string.
+#'
+#' Each question with internal metadata gets a line such as
+#' `Meta: exercise = 6.2` (see the section "Internal metadata" in
+#' [save_question_set()]).
+#'
 #' @param qset_id Question set identifier (filename without \code{.json}).
 #' @param session_path Path to the session folder.
 #' @export
@@ -207,6 +212,8 @@ load_question_set <- function(qset_id, session_path) {
       parts <- c(parts, paste0("Exhibit: ", q$exhibit))
     if (!is.null(q$id))
       parts <- c(parts, paste0("Question ID: ", q$id))
+    if (length(q$meta) > 0L)
+      parts <- c(parts, paste0("Meta: ", format_meta(q$meta)))
     if (identical(q$type, "multiple_choice")) {
       for (ch in q$choices %||% list()) {
         marker <- if (isTRUE(ch$correct)) "[correct]" else "[ ]"

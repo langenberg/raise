@@ -31,7 +31,9 @@ A list with one element per question: \code{number}, \code{qset_id}, \code{id},
 \code{type}, \code{question}, \code{exhibit}, \code{choices} (each with \code{label}, \code{text},
 \code{correct}), \code{precision_note}, \code{answer} (the correct choice or the rounded
 number, as text), \code{unrounded} (the exact number, only when rounding changed
-it) and \code{explanation}.
+it), \code{explanation} and \code{meta} (the question's internal metadata, \code{NULL}
+when it has none; see the section "Internal metadata" in
+\code{\link[=save_question_set]{save_question_set()}}).
 }
 \description{
 Questions of all sets are numbered consecutively. Regression output of the

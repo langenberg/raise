@@ -16,3 +16,23 @@ add_questions(qset_id, questions, session_path)
 \description{
 Append new questions to an existing question set.
 }
+\section{Internal metadata (\code{meta})}{
+
+A question may carry an optional field \code{meta}: an object of key-value pairs
+whose values are single strings, numbers or booleans, e.g.
+\code{"meta": {"exercise": "6.2"}}. It holds internal information for programs
+that process the question sets (for example, where a question is placed in
+course material). Keys and their meaning are up to the user; RAISE checks
+only the shape. Use it only when such a program needs it.
+
+Students never see it: the PDF, Canvas, TestVision and Markdown exports
+leave it out, and \code{\link[=questions_to_json]{questions_to_json()}} passes it on unchanged.
+\code{\link[=load_question_set]{load_question_set()}} and the app show it as a "Meta" line.
+\itemize{
+\item \code{save_question_set()} and \code{\link[=add_questions]{add_questions()}}: an empty \code{meta} (\code{NULL} or
+\code{{}}) is not stored.
+\item \code{\link[=update_questions]{update_questions()}}: a replacement question without \code{meta} (or with
+\code{NULL}) keeps the stored value; \code{{}} removes it; an object replaces it.
+}
+}
+

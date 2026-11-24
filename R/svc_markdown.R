@@ -15,7 +15,9 @@
 #'   `type`, `question`, `exhibit`, `choices` (each with `label`, `text`,
 #'   `correct`), `precision_note`, `answer` (the correct choice or the rounded
 #'   number, as text), `unrounded` (the exact number, only when rounding changed
-#'   it) and `explanation`.
+#'   it), `explanation` and `meta` (the question's internal metadata, `NULL`
+#'   when it has none; see the section "Internal metadata" in
+#'   [save_question_set()]).
 #' @export
 format_questions <- function(qset_ids, session_path, precision_mode = "fixed",
                              n_digits = 2L, include_precision_note = TRUE,
@@ -35,7 +37,8 @@ format_questions <- function(qset_ids, session_path, precision_mode = "fixed",
       choices     = NULL,
       precision_note = NULL,
       answer      = NULL,
-      explanation = md(q[["explanation"]])
+      explanation = md(q[["explanation"]]),
+      meta        = q[["meta"]]
     )
     if (identical(q[["type"]], "multiple_choice")) {
       item$choices <- Map(function(ch, k) list(
@@ -97,8 +100,10 @@ questions_to_markdown <- function(qset_ids, session_path, answers = TRUE,
 #' tools that place single questions somewhere else (e.g. each question next to
 #' the exercise it belongs to in a notebook). Each entry has `number` (position
 #' across all sets, as in the other exports), `qset_id`, `id`, `type`,
-#' `question` (text, exhibit, choices, rounding note; no heading) and, with
-#' `answers = TRUE`, `answer` (correct answer and explanation).
+#' `question` (text, exhibit, choices, rounding note; no heading), with
+#' `answers = TRUE` `answer` (correct answer and explanation), and `meta` for
+#' questions that have internal metadata (unchanged; see the section "Internal
+#' metadata" in [save_question_set()]). The Markdown never contains `meta`.
 #'
 #' @inheritParams questions_to_markdown
 #' @param file Optional path; when given, the JSON is also written there.
@@ -122,6 +127,7 @@ questions_to_json <- function(qset_ids, session_path, answers = TRUE,
     entry <- list(number = it$number, qset_id = it$qset_id, id = it$id,
                   type = it$type, question = render_question_md(it))
     if (answers) entry$answer <- render_answer_md(it)
+    if (length(it$meta) > 0L) entry$meta <- it$meta
     md <<- c(md, entry$question, entry$answer)
     if (figures == "embed") {
       entry$question <- embed_figures(entry$question, session_path)

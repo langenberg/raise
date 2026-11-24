@@ -226,3 +226,22 @@ test_that("PDF export without answers leaves out the solutions", {
     expect_length(list.files("exports", "questions\\.tex$", recursive = TRUE), 0L)
   })
 })
+
+test_that("meta reaches the JSON export unchanged, never the Markdown or the PDF/LMS text", {
+  withr::with_tempdir({
+    write_md_session()
+    data <- jsonlite::read_json(file.path("question_sets", "set_a.json"))
+    data$questions[[1]]$meta <- list(exercise = "6.2", part = 2L)
+    jsonlite::write_json(data, file.path("question_sets", "set_a.json"),
+                         auto_unbox = TRUE, digits = NA)
+    items <- format_questions(c("set_a", "set_b"), ".")
+    expect_equal(items[[1]]$meta, list(exercise = "6.2", part = 2L))
+    expect_null(items[[2]]$meta)
+    q <- jsonlite::fromJSON(questions_to_json(c("set_a", "set_b"), "."),
+                            simplifyVector = FALSE)$questions
+    expect_equal(q[[1]]$meta, list(exercise = "6.2", part = 2L))
+    expect_false("meta" %in% names(q[[2]]))
+    expect_false(any(grepl("exercise", c(q[[1]]$question, q[[1]]$answer), fixed = TRUE)))
+    expect_false(grepl("exercise", questions_to_markdown("set_a", "."), fixed = TRUE))
+  })
+})

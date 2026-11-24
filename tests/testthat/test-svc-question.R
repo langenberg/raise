@@ -383,3 +383,86 @@ test_that("null fields survive editing; old {} exhibits still load", {
     expect_match(questions_to_markdown("set1", "s"), "## Question 2")
   })
 })
+
+# Internal metadata (meta) -----------------------------------------------------
+
+meta_q <- function(meta, ...) {
+  q <- list(type = "numeric", question = "Q?", explanation = "E.", correct_answer = 1, ...)
+  if (!missing(meta)) q["meta"] <- list(meta)
+  q
+}
+
+test_that("validate_question accepts valid or empty meta", {
+  expect_length(validate_question(meta_q(list(exercise = "6.2", part = 2L, done = TRUE))), 0L)
+  expect_length(validate_question(meta_q(NULL)), 0L)
+  expect_length(validate_question(meta_q(setNames(list(), character(0)))), 0L)
+  expect_length(validate_question(meta_q(list())), 0L)
+})
+
+test_that("validate_question rejects malformed meta", {
+  expect_match(validate_question(meta_q("exercise 6.2")), "object of key-value pairs")
+  expect_match(validate_question(meta_q(list("6.2"))), "object of key-value pairs")
+  expect_match(validate_question(meta_q(list(exercise = list(a = 1)))),
+               "single strings, numbers or booleans: exercise")
+  expect_match(validate_question(meta_q(list(exercise = c("6.1", "6.2")))), "exercise")
+  expect_match(validate_question(meta_q(list(exercise = NA))), "exercise")
+  expect_match(validate_question(meta_q(list(a = 1, a = 2))), "duplicate keys: a")
+})
+
+test_that("meta errors are reported with content errors", {
+  q <- meta_q("bad")
+  q$question <- NULL
+  errs <- validate_question(q)
+  expect_true(any(grepl("missing required field: 'question'", errs)))
+  expect_true(any(grepl("'meta'", errs)))
+})
+
+test_that("save_question_set and add_questions store meta, drop empty meta", {
+  withr::with_tempdir({
+    init_session("s")
+    save_question_set(list(id = "set1", topic = "t", study_id = "st",
+                           questions = list(meta_q(list(exercise = "6.2")),
+                                            meta_q(setNames(list(), character(0))))), "s")
+    add_questions("set1", list(meta_q(NULL), meta_q(list(exercise = "7.1"))), "s")
+    qs <- jsonlite::read_json("s/question_sets/set1.json")$questions
+    expect_equal(qs[[1]]$meta, list(exercise = "6.2"))
+    expect_false("meta" %in% names(qs[[2]]))
+    expect_false("meta" %in% names(qs[[3]]))
+    expect_equal(qs[[4]]$meta, list(exercise = "7.1"))
+    expect_match(add_questions("set1", list(meta_q("bad")), "s"), "'meta' must be an object")
+  })
+})
+
+test_that("update_questions keeps meta when omitted or null, {} removes, object replaces", {
+  withr::with_tempdir({
+    init_session("s")
+    save_question_set(list(id = "set1", topic = "t", study_id = "st",
+                           questions = rep(list(meta_q(list(exercise = "6.2"))), 4L)), "s")
+    update_questions("set1", list(
+      c(list(id = 1L), meta_q()),
+      c(list(id = 2L), meta_q(NULL)),
+      c(list(id = 3L), meta_q(setNames(list(), character(0)))),
+      c(list(id = 4L), meta_q(list(exercise = "8.1")))
+    ), "s")
+    qs <- jsonlite::read_json("s/question_sets/set1.json")$questions
+    expect_equal(qs[[1]]$meta, list(exercise = "6.2"))
+    expect_equal(qs[[2]]$meta, list(exercise = "6.2"))
+    expect_false("meta" %in% names(qs[[3]]))
+    expect_equal(qs[[4]]$meta, list(exercise = "8.1"))
+    expect_match(update_questions("set1", list(c(list(id = 1L), meta_q(list(1)))), "s"),
+                 "invalid replacement")
+  })
+})
+
+test_that("load_question_set and format_meta show meta in one line", {
+  expect_equal(format_meta(list(exercise = "6.2", part = 2L, done = TRUE)),
+               "exercise = 6.2; part = 2; done = TRUE")
+  withr::with_tempdir({
+    init_session("s")
+    save_question_set(list(id = "set1", topic = "t", study_id = "st",
+                           questions = list(meta_q(list(exercise = "6.2")), meta_q())), "s")
+    out <- load_question_set("set1", "s")
+    expect_match(out, "Question ID: 1\nMeta: exercise = 6.2\n", fixed = TRUE)
+    expect_equal(lengths(regmatches(out, gregexpr("Meta:", out))), 1L)
+  })
+})

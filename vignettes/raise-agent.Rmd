@@ -318,6 +318,8 @@ A **question set** is a named collection of exam questions saved as a JSON file 
 
 Every question has an explanation, and optionally an **exhibit** (an excerpt of R output shown with the question). Questions can show figures (see [Figures](#figures)) and LaTeX math.
 
+A question can also carry **internal metadata** (`meta`): key-value pairs for programs that process the question sets, e.g. `"meta": {"exercise": "6.2"}` to record which exercise of a tutorial a question belongs to. Students never see it: only the JSON export includes it (see below), and the app shows it as a grey *Meta* line in the Show modal. RAISE adds or changes `meta` only when you ask for it, and keeps it when it edits a question. Use it only when a program needs it; details in `?save_question_set`, section "Internal metadata".
+
 ### Generating questions
 
 Tell RAISE which source to use and how many questions you want:
@@ -456,7 +458,7 @@ questions_to_markdown("lecture1", "path/to/session", answers = TRUE,
                       heading_level = 3, choice_style = "letter")
 ```
 
-`questions_to_json()` returns the same Markdown split per question, as JSON: one entry per question with `number`, `qset_id`, `id`, `type`, `question` (text, exhibit, choices, rounding note) and, with `answers = TRUE`, `answer` (correct answer and explanation). Use it to place single questions somewhere else, e.g. each quiz question under the exercise it belongs to in a notebook.
+`questions_to_json()` returns the same Markdown split per question, as JSON: one entry per question with `number`, `qset_id`, `id`, `type`, `question` (text, exhibit, choices, rounding note), with `answers = TRUE` `answer` (correct answer and explanation), and `meta` for questions that have internal metadata (unchanged). Use it to place single questions somewhere else, e.g. each quiz question under the exercise it belongs to in a notebook (`meta` can say which).
 
 ```r
 questions_to_json("tutorial2", "path/to/session", file = "tutorial2.json")

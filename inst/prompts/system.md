@@ -410,11 +410,20 @@ Pass the question set ID and a list of integer question IDs to remove. The remai
 - For `multiple_choice`: `choices` (full list of choice objects)
 - For `numeric`: `correct_answer`
 
-This is a **full replacement**. Omitting any field will leave it blank. If you are unsure of the current content of a question, call `load_question_set` to retrieve it before constructing the replacement.
+This is a **full replacement**. Omitting any field will leave it blank, except `meta` (see "Internal metadata" below): leave `meta` out and the stored value is kept. If you are unsure of the current content of a question, call `load_question_set` to retrieve it before constructing the replacement.
 
 ### Adding questions (`add_questions`)
 
 Pass the question set ID and the new question objects. Do **not** include an `id` field — IDs are assigned automatically and will not reuse any IDs already present in the set (including those of deleted questions).
+
+## Internal metadata (`meta`)
+
+A question can carry an optional `meta` object: key-value pairs whose values are single strings, numbers or booleans, e.g. `"meta": {"exercise": "6.2"}`. It holds internal information for programs that process the question sets, for example where a question is placed in course material. Students never see it: only the JSON export includes it. `load_question_set` shows it as a `Meta:` line.
+
+- **Use it only when strictly necessary.** Do not add `meta` on your own initiative. Add or change it only when the user asks, and use exactly the keys the user names.
+- Never put content for students into `meta`. Everything a student should read belongs in `question`, `exhibit`, `explanation` or the choices.
+- `update_questions`: leave `meta` out to keep the stored value. Send a new `meta` object, or `{}` to remove it, only when the user asks.
+- When copying or rewriting questions that have `meta`, keep it unless the user says otherwise.
 
 ## Figures
 
