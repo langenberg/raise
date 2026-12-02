@@ -330,12 +330,19 @@ transform_code_fences <- function(text, destination) {
   convert <- function(f) {
     content <- sub("^```[^\n]*\n", "", f)
     content <- sub("\n```$", "", content)
+    # R/exams reads a line that starts with "=" as the underline of a section
+    # header (e.g. the "=====" rulers in a statsmodels summary): the rest of the
+    # question and all choices would be lost. HTML: write "=" as &#61; (shown as
+    # "="). PDF (verbatim, no entities): indent the block by one space.
     if (destination == "pdf") {
+      if (grepl("(^|\n)=", content))
+        content <- gsub("(^|\n)", "\\1 ", content)
       paste0("```{=latex}\n\\begin{verbatim}\n", content, "\n\\end{verbatim}\n```")
     } else {
       safe <- gsub("&", "&amp;", content, fixed = TRUE)
       safe <- gsub("<", "&lt;", safe, fixed = TRUE)
       safe <- gsub(">", "&gt;", safe, fixed = TRUE)
+      safe <- gsub("=", "&#61;", safe, fixed = TRUE)
       paste0("```{=html}\n<pre>\n", safe, "\n</pre>\n```")
     }
   }

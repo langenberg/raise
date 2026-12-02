@@ -2,6 +2,10 @@
 
 Not released yet.
 
+### Bug fixes
+
+* Exports (TestVision, Canvas, PDF): a line in a code block that starts with `=` (such as the `=====` rulers of a statsmodels or `summary()` output) was read by R/exams as the underline of a section header, so the rest of the question and all its choices were lost (the choices showed as `NA`). In HTML exports `=` inside code blocks is now written as `&#61;` (it still shows as `=`); in PDF exports such a block is indented by one space. Lines starting with `#` were already safe.
+
 ### New features
 
 * **Internal metadata on questions (`meta`).** A question may carry an optional `meta` object of key-value pairs (single strings, numbers or booleans), e.g. `"meta": {"exercise": "6.2"}`, for programs that process the question sets. Students never see it: PDF, Canvas, TestVision and Markdown exports leave it out; `questions_to_json()` passes it on unchanged and `format_questions()` returns it. `load_question_set()` and the app's Show modals display it as a "Meta" line. Validated on every save; empty `meta` is not stored; `update_questions()` keeps the stored `meta` when a replacement leaves it out (or sends `null`), `{}` removes it. The agent's tools and system prompt describe it as optional and to be used only when the user asks. Documented in `?save_question_set` (section "Internal metadata").

@@ -458,6 +458,37 @@ test_that("transform_code_fences converts plain fence to html pre block for canv
   expect_true(grepl("&amp;", result, fixed = TRUE))
 })
 
+test_that("transform_code_fences protects lines of '=' (statsmodels rulers) from R/exams", {
+  rmd <- "Before\n```\nResults\n==========\n# not a heading\n```\nAfter"
+  html <- transform_code_fences(rmd, "testvision")
+  expect_false(grepl("(^|\n)=", html, perl = TRUE))
+  expect_true(grepl("&#61;&#61;&#61;", html, fixed = TRUE))
+  expect_true(grepl("# not a heading", html, fixed = TRUE))
+  pdf <- transform_code_fences(rmd, "pdf")
+  expect_false(grepl("(^|\n)=", pdf, perl = TRUE))
+  expect_true(grepl("\n ==========\n", pdf, fixed = TRUE))
+  plain <- transform_code_fences("```\nno rulers\n```", "pdf")
+  expect_true(grepl("\nno rulers\n", plain, fixed = TRUE))
+})
+
+test_that("a question with a '=' ruler in code keeps its text and choices in a TestVision export", {
+  skip_if_not_installed("exams")
+  s <- withr::local_tempdir()
+  q <- list(type = "multiple_choice",
+            question = "Output:\n\n```\n==========\ncoef 1.0\n==========\n```\n\nAFTER-TEXT",
+            choices = list(list(choice = "CHOICE-ONE", correct = TRUE),
+                           list(choice = "CHOICE-TWO", correct = FALSE)),
+            explanation = "e")
+  save_question_set(list(id = "t", topic = "t", imported_from = "test", questions = list(q)), s)
+  res <- suppressMessages(export_question_sets("t", s, label = "t", destination = "testvision"))
+  expect_match(res, "^Exported")
+  td <- withr::local_tempdir()
+  utils::unzip(Sys.glob(file.path(s, "exports", "*", "*.zip")), exdir = td)
+  x <- paste(readLines(Sys.glob(file.path(td, "*item_1*.xml")), warn = FALSE), collapse = "\n")
+  expect_true(grepl("AFTER-TEXT", x, fixed = TRUE))
+  expect_true(grepl("CHOICE-ONE", x, fixed = TRUE))
+})
+
 test_that("transform_code_fences converts named fence (e.g. text) to raw block", {
   rmd    <- "```text\nhello world\n```"
   result <- transform_code_fences(rmd, "pdf")
