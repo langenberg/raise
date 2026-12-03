@@ -187,7 +187,7 @@ compute_precision <- function(correct_answer, mode, n_digits = 2L) {
       "*Enter a whole number.*"
     } else {
       unit <- if (dp == 1L) "decimal place" else "decimal places"
-      paste0("*Round your answer to ", dp, " ", unit,
+      paste0("*Give your answer with at least ", dp, " ", unit,
              ". Use a period, not a comma, as the decimal separator.*")
     }
   )

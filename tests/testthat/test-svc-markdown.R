@@ -60,7 +60,7 @@ test_that("questions_to_markdown with answers", {
     expect_match(md, "^## Question 1\n\nWhich equation")
     expect_match(md, "- $\\beta_1 = 0$\n- $Y_i = \\beta_0$", fixed = TRUE)
     expect_match(md, "**Correct answer:** $Y_i = \\beta_0$\n\n**Explanation:** Only", fixed = TRUE)
-    expect_match(md, "## Question 2\n\nWhat is the slope?\n\n*Round your answer", fixed = TRUE)
+    expect_match(md, "## Question 2\n\nWhat is the slope?\n\n*Give your answer with at least", fixed = TRUE)
     expect_match(md, "**Correct answer:** 0.61 (unrounded: 0.6061)", fixed = TRUE)
   })
 })

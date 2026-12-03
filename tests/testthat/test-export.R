@@ -57,7 +57,7 @@ test_that("compute_precision fixed 2dp returns correct values", {
   prec <- compute_precision(1.84, mode = "fixed", n_digits = 2L)
   expect_equal(prec$decimal_places, 2L)
   expect_equal(prec$tolerance, 0.005)
-  expect_match(prec$format_note, "2 decimal places")
+  expect_match(prec$format_note, "at least 2 decimal places")
   expect_match(prec$format_note, "period")
 })
 
